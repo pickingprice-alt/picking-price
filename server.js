@@ -1,2 +1,5 @@
-import "tsx";
-import "./server/index.ts";
+import { register } from "tsx/esm/api";
+
+register();
+
+await import("./server/index.ts");
