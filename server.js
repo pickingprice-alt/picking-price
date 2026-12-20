@@ -1,5 +1,3 @@
-import { register } from "tsx/esm/api";
-
+const { register } = require("tsx/cjs/api");
 register();
-
-await import("./server/index.ts");
+import("./server/index.ts");
