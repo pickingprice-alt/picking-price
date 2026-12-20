@@ -1,2 +1,2 @@
 import "tsx";
-await import("./server/index.ts");
+import "./server/index.ts";
