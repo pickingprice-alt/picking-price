@@ -52,7 +52,9 @@ const escape = (s: string) => s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': 
 export const isEmail = (s: unknown): s is string => typeof s === 'string' && /^\S+@\S+\.\S+$/.test(s);
 const pages: Record<string, string> = { conversation: '/#messages', services: '/#services', listing: '/#dashboard', request: '/#dashboard', offer: '/#dashboard', profile: '/#dashboard' };
 // Every email (reset codes and notifications) is aligned to the left of the mail window.
-const frame = (inner: string) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0;padding:32px 12px;background:#f3f6f4;font-family:Arial,Helvetica,sans-serif;color:#153d38"><tr><td align="center">`
+const frame = (inner: string) => `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0;padding:8px 0;text-align:left;color:#1e3d2f">`
+    + `<p style="font-size:20px;font-weight:700;margin:0 0 20px;color:#2d6a4f">Picking Price</p>${inner}</div>`;
+const codeFrame = (inner: string) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0;padding:32px 12px;background:#f3f6f4;font-family:Arial,Helvetica,sans-serif;color:#153d38"><tr><td align="center">`
     + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e2eae6;border-radius:18px"><tr><td style="padding:28px 30px 30px">`
     + `<p style="margin:0 0 26px"><img src="https://pickingprice.com/new-logo.png" width="220" alt="Picking Price" style="display:block;width:220px;max-width:100%;height:auto;border:0"></p>${inner}`
     + `<p style="border-top:1px solid #e7eeea;padding-top:18px;margin:26px 0 0;color:#748681;font-size:12px;line-height:1.6">Picking Price · Pakistan’s marketplace for new and pre-loved products</p>`
@@ -100,7 +102,7 @@ export function emailFor(note: Row, site: string) {
 /** The email that carries a password reset code. */
 export function resetEmail(name: string, code: string, minutes: number) {
     const text = `Hello ${name || 'there'},\n\nYour Picking Price password reset code is: ${code}\n\nEnter it on the Forgot Password page. It is valid for ${minutes} minutes and works once.\n\nIf you did not ask to reset your password, ignore this email; your password stays the same.`;
-    const html = frame(`<p style="font-size:14px;margin:0 0 10px;color:#5d716d">Hello ${escape(name || 'there')},</p>`
+    const html = codeFrame(`<p style="font-size:14px;margin:0 0 10px;color:#5d716d">Hello ${escape(name || 'there')},</p>`
         + `<h1 style="font-size:25px;line-height:1.25;margin:0 0 12px;color:#153d38">Reset your password</h1>`
         + `<p style="font-size:15px;line-height:1.65;margin:0 0 22px;color:#536762">Enter this one-time code on the Forgot Password page to choose a new password.</p>`
         + `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px"><tr><td style="background:#f1f5eb;border:1px solid #e2ead8;border-radius:12px;padding:16px 22px;color:#153d38;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:8px">${escape(code)}</td></tr></table>`
@@ -112,7 +114,7 @@ export function resetEmail(name: string, code: string, minutes: number) {
 /** The email that carries the code a new member types in to confirm their email address. */
 export function confirmCodeEmail(name: string, code: string, minutes: number) {
     const text = `Hello ${name || 'there'},\n\nYour Picking Price confirmation code is: ${code}\n\nEnter it on the sign-up page to confirm your email address and start using your account. It is valid for ${minutes} minutes and works once.\n\nIf you did not create a Picking Price account, ignore this email.`;
-    const html = frame(`<p style="font-size:14px;margin:0 0 10px;color:#5d716d">Hello ${escape(name || 'there')},</p>`
+    const html = codeFrame(`<p style="font-size:14px;margin:0 0 10px;color:#5d716d">Hello ${escape(name || 'there')},</p>`
         + `<h1 style="font-size:25px;line-height:1.25;margin:0 0 12px;color:#153d38">Confirm your email</h1>`
         + `<p style="font-size:15px;line-height:1.65;margin:0 0 22px;color:#536762">Enter this one-time code on the sign-up page to verify your address and activate your account.</p>`
         + `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px"><tr><td style="background:#f1f5eb;border:1px solid #e2ead8;border-radius:12px;padding:16px 22px;color:#153d38;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:8px">${escape(code)}</td></tr></table>`
