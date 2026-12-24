@@ -237,7 +237,7 @@ export default function Workspace() {
     const [requestDraft, setRequestDraft] = useState<Item | null>(null);
     const [requestKey, setRequestKey] = useState(0);
     const switchMode = (next: 'Buying' | 'Selling') => {
-        if (next === 'Selling' && buyingOnly) return askToEnableSelling();
+        if (next === 'Selling' && buyingOnly) return setModal({ type: 'enable-selling', item: { fromModeSwitch: true } });
         setMode(next);
         // Remembered for this member on this device, so a reload keeps the side they chose.
         try { if (user?.id) window.localStorage.setItem('pp-mode:' + user.id, next); } catch { }
@@ -768,7 +768,15 @@ export default function Workspace() {
                     {modal?.type === 'request-form' && <ItemForm key={item.id || 'new'} kind="requests" item={item} actions={actions} done={close} />}
                     {modal?.type === 'offer-form' && <OfferForm item={item} actions={actions} done={close} />}
                     {modal?.type === 'payment' && <PaymentForm item={item} actions={actions} done={close} />}
-                    {modal?.type === 'enable-selling' && <EnableRole need="selling" actions={actions} cancel={close} done={() => { close(); setAfterSwitch('sell'); }} />}
+                    {modal?.type === 'enable-selling' && <EnableRole need="selling" actions={actions} cancel={close} done={() => {
+                        close();
+                        if (modal.item.fromModeSwitch) {
+                            setMode('Selling');
+                            try { if (user?.id) window.localStorage.setItem('pp-mode:' + user.id, 'Selling'); } catch { }
+                            setView('Dashboard');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        } else setAfterSwitch('sell');
+                    }} />}
                     {modal?.type === 'enable-buying' && <EnableRole need="buying" actions={actions} cancel={close} done={() => { close(); setAfterSwitch('request'); }} />}
                     {modal?.type === 'report' && <ReportForm item={item} actions={actions} done={close} />}
                     {modal?.type === 'conversation' && <Conversation actions={actions} id={item.id} />}
