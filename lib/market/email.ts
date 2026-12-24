@@ -1,6 +1,7 @@
 import { Database, Row, now } from './types';
 import { one, rows } from './core';
 import { GmailClient, gmailAccount, gmailSend } from './gmail';
+import nodemailer from 'nodemailer';
 
 // Outgoing email: password reset codes, a welcome email, a password-changed notice and copies of in-app notifications.
 // Two ways to send, both over HTTPS (hosts such as Railway block SMTP):
@@ -12,6 +13,7 @@ export type Mailer = {
     /** The Google OAuth client the Gmail account is connected through. */
     gmail?: GmailClient;
     resendKey?: string;
+    smtp?: { host: string; port: number; secure: boolean; user: string; password: string };
     /** "Name <address>" for Resend. Gmail always sends from the connected address. */
     from: string;
     /** Public address of the site, for the link in each email. */
@@ -23,11 +25,12 @@ export type Mailer = {
 };
 export const defaultSender = 'Picking Price <onboarding@resend.dev>';
 /** The email settings of this server; null when neither way of sending is configured. */
-export function mailerFrom(v: { gmailClientId?: string; gmailClientSecret?: string; gmailEndpoints?: GmailClient['endpoints']; resendKey?: string; from?: string; site: string; background?: boolean; endpoint?: string }): Mailer | null {
+export function mailerFrom(v: { gmailClientId?: string; gmailClientSecret?: string; gmailEndpoints?: GmailClient['endpoints']; resendKey?: string; smtpHost?: string; smtpPort?: number; smtpSecure?: boolean; smtpUser?: string; smtpPassword?: string; from?: string; site: string; background?: boolean; endpoint?: string }): Mailer | null {
     const gmail = v.gmailClientId && v.gmailClientSecret ? { clientId: v.gmailClientId, clientSecret: v.gmailClientSecret, endpoints: v.gmailEndpoints } : undefined;
-    if (!gmail && !v.resendKey)
+    const smtp = v.smtpHost && v.smtpUser && v.smtpPassword ? { host: v.smtpHost, port: v.smtpPort || 465, secure: v.smtpSecure ?? true, user: v.smtpUser, password: v.smtpPassword } : undefined;
+    if (!gmail && !v.resendKey && !smtp)
         return null;
-    return { gmail, resendKey: v.resendKey || undefined, from: v.from || defaultSender, site: v.site, background: v.background, endpoint: v.endpoint };
+    return { gmail, smtp, resendKey: v.resendKey || undefined, from: v.from || defaultSender, site: v.site, background: v.background, endpoint: v.endpoint };
 }
 let mailer: Mailer | null = null;
 export const setMailer = (next: Mailer | null) => { mailer = next; };
@@ -38,7 +41,7 @@ const usableGmail = async (db: Database, mail: Mailer) => { const account = mail
 export async function mailService(db: Database, mail: Mailer | null) {
     if (!mail)
         return '';
-    return await usableGmail(db, mail) ? 'gmail' : mail.resendKey ? 'resend' : '';
+    return await usableGmail(db, mail) ? 'gmail' : mail.smtp ? 'smtp' : mail.resendKey ? 'resend' : '';
 }
 
 const WINDOW_MINUTES = 60;        // older notifications are never emailed (no flood when email is first switched on)
@@ -58,6 +61,13 @@ export async function sendMail(db: Database, mail: Mailer, message: { to: string
     const account = await usableGmail(db, mail);
     if (account)
         return gmailSend(db, mail.gmail!, account, message);
+    if (mail.smtp) {
+        try {
+            const transport = nodemailer.createTransport({ host: mail.smtp.host, port: mail.smtp.port, secure: mail.smtp.secure, auth: { user: mail.smtp.user, pass: mail.smtp.password } });
+            await transport.sendMail({ from: mail.from, to: message.to, subject: message.subject, text: message.text, html: message.html });
+            return true;
+        } catch (e) { console.error('Email could not be sent', e instanceof Error ? e.name : 'unknown'); return false; }
+    }
     if (!mail.resendKey)
         return false;
     try {

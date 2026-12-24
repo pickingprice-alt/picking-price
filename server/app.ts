@@ -29,6 +29,11 @@ export type Config = {
     gmailEndpoints?: GmailClient['endpoints'];
     /** Resend, as the other way to send (needs a verified domain), with its sender address. */
     resendKey?: string;
+    smtpHost?: string;
+    smtpPort?: number;
+    smtpSecure?: boolean;
+    smtpUser?: string;
+    smtpPassword?: string;
     emailFrom?: string;
     /** Where Resend emails are posted; only tests change it. */
     emailEndpoint?: string;
@@ -41,7 +46,7 @@ export function createApp(db: Database, config: Config) {
     app.disable('x-powered-by');
     app.set('trust proxy', 1);
     const secure = config.origin.startsWith('https:');
-    setMailer(mailerFrom({ gmailClientId: config.gmailClientId, gmailClientSecret: config.gmailClientSecret, gmailEndpoints: config.gmailEndpoints, resendKey: config.resendKey, from: config.emailFrom, site: config.origin, background: true, endpoint: config.emailEndpoint }));
+    setMailer(mailerFrom({ gmailClientId: config.gmailClientId, gmailClientSecret: config.gmailClientSecret, gmailEndpoints: config.gmailEndpoints, resendKey: config.resendKey, smtpHost: config.smtpHost, smtpPort: config.smtpPort, smtpSecure: config.smtpSecure, smtpUser: config.smtpUser, smtpPassword: config.smtpPassword, from: config.emailFrom, site: config.origin, background: true, endpoint: config.emailEndpoint }));
     const sessionName = secure ? '__Host-pp_session' : 'pp_session';
     const oauthName = secure ? '__Host-pp_oauth' : 'pp_oauth';
     const googleReady = () => !!(config.googleClientId && config.googleClientSecret);
