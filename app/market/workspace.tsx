@@ -241,8 +241,8 @@ export default function Workspace() {
         setMode(next);
         // Remembered for this member on this device, so a reload keeps the side they chose.
         try { if (user?.id) window.localStorage.setItem('pp-mode:' + user.id, next); } catch { }
-        // Selling opens Seller Hub. Buying keeps the original page and navigation behavior.
-        if (next === 'Selling') go('Dashboard');
+        // Each mode switch opens its matching landing page: Seller Hub or the Discover homepage.
+        go(next === 'Selling' ? 'Dashboard' : 'Explore');
     };
 
     // The Buying/Selling toggle starts on the side the member registered for; it is theirs to switch afterwards.
