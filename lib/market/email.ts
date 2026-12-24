@@ -100,11 +100,12 @@ export function emailFor(note: Row, site: string) {
 /** The email that carries a password reset code. */
 export function resetEmail(name: string, code: string, minutes: number) {
     const text = `Hello ${name || 'there'},\n\nYour Picking Price password reset code is: ${code}\n\nEnter it on the Forgot Password page. It is valid for ${minutes} minutes and works once.\n\nIf you did not ask to reset your password, ignore this email; your password stays the same.`;
-    const html = frame(`<p style="font-size:15px;margin:0 0 12px">Hello ${escape(name || 'there')},</p>`
-        + `<p style="font-size:15px;line-height:1.6;margin:0 0 14px;color:#3c5446">Use this code to reset your Picking Price password:</p>`
-        + `<p style="font-size:30px;font-weight:700;letter-spacing:6px;margin:0 0 14px;color:#1e3d2f;background:#eef5ea;border-radius:10px;padding:14px 18px;display:inline-block">${escape(code)}</p>`
-        + `<p style="font-size:14px;line-height:1.6;margin:0 0 20px;color:#3c5446">Enter it on the Forgot Password page. It is valid for ${minutes} minutes and works once.</p>`
-        + `<p style="font-size:12px;color:#8aa08a;margin:0">If you did not ask to reset your password, ignore this email; your password stays the same.</p>`);
+    const html = frame(`<p style="font-size:14px;margin:0 0 10px;color:#5d716d">Hello ${escape(name || 'there')},</p>`
+        + `<h1 style="font-size:25px;line-height:1.25;margin:0 0 12px;color:#153d38">Reset your password</h1>`
+        + `<p style="font-size:15px;line-height:1.65;margin:0 0 22px;color:#536762">Enter this one-time code on the Forgot Password page to choose a new password.</p>`
+        + `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px"><tr><td style="background:#f1f5eb;border:1px solid #e2ead8;border-radius:12px;padding:16px 22px;color:#153d38;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:8px">${escape(code)}</td></tr></table>`
+        + `<p style="font-size:14px;line-height:1.6;margin:0 0 20px;color:#536762">This code expires in <strong>${minutes} minutes</strong> and can only be used once.</p>`
+        + `<p style="background:#fff8ed;border-left:3px solid #f16a32;border-radius:4px;padding:12px 14px;margin:0;color:#6c6256;font-size:13px;line-height:1.55">If you did not request a password reset, ignore this email. Your password will stay the same.</p>`);
     return { subject: `${code} is your Picking Price reset code`, text, html };
 }
 
