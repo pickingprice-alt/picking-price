@@ -182,7 +182,10 @@ export async function saveRequest(c: Context, body: unknown, key?: string) { con
     // Editing keeps the request's end date: every request runs for REQUEST_DAYS from when it was posted.
     await run(c.db, 'UPDATE buyer_requests SET title=?,description=?,category=?,price=?,quantity=?,condition=?,location=?,image=?,updated=? WHERE id=?', d.title, d.description, d.category, d.price, d.quantity, d.condition, d.location, d.image, now(), key);
     return { id: key };
-} const keyNew = id(); await run(c.db, "INSERT INTO buyer_requests (id,owner,title,description,category,price,quantity,condition,location,image,expiry,status,created,updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,'Open',?,?)", keyNew, u.userId, d.title, d.description, d.category, d.price, d.quantity, d.condition, d.location, d.image, requestExpiry(), now(), now()); return { id: keyNew }; }
+} const keyNew = id(), created = now(); await c.db.batch([
+    stmt(c.db, "INSERT INTO buyer_requests (id,owner,title,description,category,price,quantity,condition,location,image,expiry,status,created,updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,'Open',?,?)", keyNew, u.userId, d.title, d.description, d.category, d.price, d.quantity, d.condition, d.location, d.image, requestExpiry(), created, created),
+    stmt(c.db, "INSERT INTO notifications (id,owner,title,body,link_type,link_id,read,created) SELECT 'new-request:'||?||':'||a.id,a.id,'New buyer request',?,'request',?,0,? FROM accounts a JOIN profiles p ON p.id=a.id WHERE a.id!=? AND a.role IN ('seller','both') AND p.suspended=0 ON CONFLICT(id) DO NOTHING", keyNew, `${d.title} · ${d.category} · Budget Rs ${d.price}. Open the request to review it and send an offer.`, keyNew, created, u.userId),
+]); return { id: keyNew }; }
 /** The owner removes a request for good; sellers with an open offer on it are told. */
 export async function deleteRequest(c: Context, key: string) {
     permit(c, 'buyer');
