@@ -241,6 +241,8 @@ export default function Workspace() {
         setMode(next);
         // Remembered for this member on this device, so a reload keeps the side they chose.
         try { if (user?.id) window.localStorage.setItem('pp-mode:' + user.id, next); } catch { }
+        // The mode switch opens that side's dashboard instead of only changing the selected tab.
+        go('Dashboard');
     };
 
     // The Buying/Selling toggle starts on the side the member registered for; it is theirs to switch afterwards.
@@ -774,6 +776,7 @@ export default function Workspace() {
                             setMode('Selling');
                             try { if (user?.id) window.localStorage.setItem('pp-mode:' + user.id, 'Selling'); } catch { }
                             setView('Dashboard');
+                            pushPlace({ view: 'Dashboard' }, viewPath('Dashboard'));
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         } else setAfterSwitch('sell');
                     }} />}
