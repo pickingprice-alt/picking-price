@@ -14,16 +14,21 @@ export default defineConfig({
       transformIndexHtml() {
         return [
           {
+            tag: 'link',
+            attrs: { rel: 'stylesheet', href: 'https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.css' },
+            injectTo: 'head'
+          },
+          {
             tag: 'script',
-            attrs: { src: 'https://cdn.botpress.cloud/webchat/v5.0/inject.js' },
+            attrs: { src: 'https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.js' },
             injectTo: 'body'
           },
           {
             tag: 'script',
-            attrs: { 
-              src: 'https://files.bpcontent.cloud/2026/11/23/13/20261123133015-C6I6ABV7.js',
-              defer: true 
-            },
+            children: `fetch("https://vdk-viber-runtime-prod.bot.botpress.host/edge/bots/4ecedaf9-5af9-4115-a755-be5e2eb040b6/config")
+              .then((res) => res.json())
+              .then(({ webchat }) => VdkEdgeWebchat.mount({ ...webchat, mode: "bubble", baseUrl: "https://vdk-viber-runtime-prod.bot.botpress.host", botId: "4ecedaf9-5af9-4115-a755-be5e2eb040b6" }))
+              .catch((error) => console.error("Botpress webchat failed to load", error));`,
             injectTo: 'body'
           }
         ];
